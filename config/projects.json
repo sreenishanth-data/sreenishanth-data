@@ -1,0 +1,50 @@
+{
+  "enabled": true,
+  "title": "Featured Projects",
+  "clickable": true,
+  "items": [
+    {
+      "id": "retail-sales",
+      "name": "Retail Sales Analytics",
+      "description": "End-to-end analysis of retail sales to uncover trends, customer insights and business performance.",
+      "technologies": [
+        "Python",
+        "SQL",
+        "Power BI"
+      ],
+      "image": "assets/graphics/retail-sales.png",
+      "repository": "retail-sales-analytics",
+      "url": "https://github.com/sreenishanth-data/retail-sales-analytics",
+      "status": "planned"
+    },
+    {
+      "id": "ev-telemetry",
+      "name": "EV Battery & Vehicle Telemetry Analytics",
+      "description": "Process and analyze EV telemetry data using streaming and orchestration pipelines.",
+      "technologies": [
+        "Python",
+        "SQL",
+        "Kafka",
+        "Airflow"
+      ],
+      "image": "assets/graphics/ev-telemetry.png",
+      "repository": "ev-battery-vehicle-telemetry",
+      "url": "https://github.com/sreenishanth-data/ev-battery-vehicle-telemetry",
+      "status": "planned"
+    },
+    {
+      "id": "security-logs",
+      "name": "Security Log Analytics",
+      "description": "Analyze security logs to detect anomalies and identify potential threats.",
+      "technologies": [
+        "Python",
+        "SQL",
+        "Pandas"
+      ],
+      "image": "assets/graphics/security-logs.png",
+      "repository": "security-log-analytics",
+      "url": "https://github.com/sreenishanth-data/security-log-analytics",
+      "status": "planned"
+    }
+  ]
+}
