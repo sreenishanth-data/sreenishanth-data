@@ -1,0 +1,32 @@
+{
+  "profile": {
+    "name": "SREE NISHANTH",
+    "username": "sreenishanth-data",
+    "education": "B.Tech in Cyber Security",
+    "graduation_year": "2027",
+    "headline": "Aspiring Data Analyst & Data Engineer"
+  },
+  "links": {
+    "github": "https://github.com/sreenishanth-data",
+    "repositories": "https://github.com/sreenishanth-data?tab=repositories",
+    "linkedin": "",
+    "projects": "",
+    "learning": ""
+  },
+  "display": {
+    "theme": "dark",
+    "layout": "landscape",
+    "aspect_ratio": "16:9",
+    "design_width": 3840,
+    "design_height": 2160,
+    "show_about_me": true,
+    "show_technologies": true,
+    "show_focus_areas": true,
+    "show_featured_projects": true,
+    "show_github_statistics": true,
+    "show_languages": true,
+    "show_contribution_activity": true,
+    "show_quick_links": true,
+    "contribution_weeks": 12
+  }
+}
