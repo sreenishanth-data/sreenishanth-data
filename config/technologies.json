@@ -1,0 +1,37 @@
+{
+  "enabled": true,
+  "title": "Technologies",
+  "clickable": true,
+  "items": [
+    {
+      "name": "Python",
+      "icon": "assets/icons/python.svg",
+      "url": "https://www.python.org/"
+    },
+    {
+      "name": "SQL",
+      "icon": "assets/icons/sql.svg",
+      "url": "https://www.postgresql.org/docs/current/tutorial-sql.html"
+    },
+    {
+      "name": "Kafka",
+      "icon": "assets/icons/kafka.svg",
+      "url": "https://kafka.apache.org/"
+    },
+    {
+      "name": "Airflow",
+      "icon": "assets/icons/airflow.svg",
+      "url": "https://airflow.apache.org/"
+    },
+    {
+      "name": "AWS",
+      "icon": "assets/icons/aws.svg",
+      "url": "https://aws.amazon.com/"
+    },
+    {
+      "name": "Power BI",
+      "icon": "assets/icons/powerbi.svg",
+      "url": "https://www.microsoft.com/en-us/power-platform/products/power-bi"
+    }
+  ]
+}
