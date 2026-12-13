@@ -1,0 +1,76 @@
+{
+  "github": {
+    "username": "sreenishanth-data",
+    "rest_api": "https://api.github.com",
+    "graphql_api": "https://api.github.com/graphql",
+    "token_environment_variable": "GITHUB_TOKEN",
+    "public_repositories_only": true,
+    "include_forks": false,
+    "include_archived": false,
+    "exclude_repositories": [
+      "sreenishanth-data"
+    ],
+    "request_timeout_seconds": 30,
+    "max_retries": 3
+  },
+  "statistics": {
+    "enabled": true,
+    "title": "GitHub Statistics",
+    "show_repositories": true,
+    "show_commits": true,
+    "commit_period_days": 365,
+    "show_stars": true,
+    "show_forks": true,
+    "show_total_contributions": true,
+    "show_followers": false,
+    "show_pull_requests": false,
+    "show_issues": false
+  },
+  "languages": {
+    "enabled": true,
+    "title": "Most Used Languages",
+    "chart_type": "donut",
+    "max_languages": 5,
+    "show_percentages": true,
+    "show_legend": true,
+    "group_remaining_as_other": true,
+    "measurement": "bytes",
+    "empty_message": "No language data yet",
+    "colors": [
+      "#2196F3",
+      "#9333EA",
+      "#2DD4BF",
+      "#FB923C",
+      "#EC4899"
+    ]
+  },
+  "contributions": {
+    "enabled": true,
+    "title": "Contribution Activity",
+    "display_weeks": 12,
+    "rolling_window": true,
+    "days_per_week": 7,
+    "show_day_labels": true,
+    "show_private_contributions": false,
+    "colors": [
+      "#211334",
+      "#4C1D95",
+      "#6D28D9",
+      "#9333EA",
+      "#D946EF"
+    ]
+  },
+  "automation": {
+    "enabled": true,
+    "schedule": "0 6 * * 1",
+    "timezone": "UTC",
+    "allow_manual_run": true,
+    "preserve_last_successful_data": true,
+    "use_fake_data": false
+  },
+  "output": {
+    "metrics_file": "data/metrics-data.json",
+    "dashboard_directory": "assets/dashboard",
+    "show_last_updated": true
+  }
+}
