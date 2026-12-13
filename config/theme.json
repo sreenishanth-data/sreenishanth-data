@@ -1,0 +1,56 @@
+{
+  "theme": {
+    "name": "Royal Purple Cyber Tech",
+    "mode": "dark",
+    "allow_theme_switching": false
+  },
+  "colors": {
+    "background": "#080511",
+    "panel_background": "#100A20",
+    "panel_secondary": "#170D2B",
+    "primary": "#9333EA",
+    "secondary": "#C026D3",
+    "accent": "#00E5FF",
+    "border": "#A855F7",
+    "text_primary": "#F8FAFC",
+    "text_secondary": "#CBD5E1",
+    "statistics": "#22D3EE",
+    "metallic_light": "#F1F5F9",
+    "metallic_dark": "#94A3B8"
+  },
+  "layout": {
+    "width": 3840,
+    "height": 2160,
+    "aspect_ratio": "16:9",
+    "padding": 28,
+    "section_gap": 24,
+    "panel_radius": 32,
+    "border_width": 3,
+    "technology_columns": 6,
+    "information_columns": 4,
+    "project_columns": 3,
+    "compact": true
+  },
+  "typography": {
+    "font_family": "Arial, Helvetica, sans-serif",
+    "name_size": 152,
+    "headline_size": 60,
+    "section_title_size": 48,
+    "body_size": 38,
+    "project_title_size": 44,
+    "project_description_size": 34,
+    "technology_label_size": 38,
+    "statistics_value_size": 72,
+    "statistics_label_size": 32,
+    "font_weight_normal": 400,
+    "font_weight_bold": 700
+  },
+  "effects": {
+    "neon_border": true,
+    "metallic_name": true,
+    "gradient_background": true,
+    "subtle_glow": true,
+    "animation_enabled": true,
+    "animation_duration_seconds": 6
+  }
+}
