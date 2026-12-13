@@ -1,0 +1,41 @@
+{
+  "enabled": true,
+  "quality": {
+    "master_width": 3840,
+    "master_height": 2160,
+    "aspect_ratio": "16:9",
+    "preserve_aspect_ratio": true,
+    "allow_stretching": false,
+    "optimize_file_size": true
+  },
+  "header": {
+    "enabled": true,
+    "background": "assets/graphics/header-background.png",
+    "globe": "assets/graphics/cyber-globe.png",
+    "vehicle": "assets/graphics/ev-charging.png",
+    "show_github_logo": true,
+    "metallic_name": true
+  },
+  "projects": {
+    "retail_sales": "assets/graphics/retail-sales.png",
+    "ev_telemetry": "assets/graphics/ev-telemetry.png",
+    "security_logs": "assets/graphics/security-logs.png"
+  },
+  "icons": {
+    "directory": "assets/icons",
+    "format": "svg",
+    "preserve_original_colors": true
+  },
+  "output": {
+    "directory": "assets/dashboard",
+    "format": "svg",
+    "dark_background": true,
+    "embed_graphics": true
+  },
+  "animation": {
+    "enabled": true,
+    "subtle_glow": true,
+    "duration_seconds": 6,
+    "loop": true
+  }
+}
