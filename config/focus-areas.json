@@ -1,0 +1,12 @@
+{
+  "enabled": true,
+  "title": "Key Focus Areas",
+  "items": [
+    "Data Analysis & Visualization",
+    "Data Engineering & ETL Pipelines",
+    "Real-time Data Processing (Kafka)",
+    "Workflow Orchestration (Airflow)",
+    "SQL for Data Management",
+    "Business Insights with Power BI"
+  ]
+}
