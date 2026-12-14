@@ -1,59 +1,744 @@
-import json, base64, math, textwrap, re
+
+import json
+import base64
+import math
+import textwrap
+import re
+
 from pathlib import Path
 from html import escape
-ROOT=Path(__file__).resolve().parents[1]
-def load(n): return json.loads((ROOT/'config'/f'{n}.json').read_text())
-p=load('profile'); a=load('about-me'); f=load('focus-areas'); t=load('technologies'); pr=load('projects'); g=load('graphics'); s=load('statistics'); c=load('theme')['colors']; out=ROOT/g['output']['directory']; out.mkdir(parents=True,exist_ok=True)
-metrics=ROOT/s['output']['metrics_file']; m=json.loads(metrics.read_text()) if metrics.exists() else {}
-alias={'python.svg':'python-original.svg','kafka.svg':'apachekafka-original.svg','airflow.svg':'apacheairflow-original.svg','aws.svg':'AWS.svg'}
-icons={i['name']:i['icon'] for i in t['items']}; icons['Pandas']='assets/icons/pandas-original.svg'
-def img(path,x,y,w,h):
- q=ROOT/path
- if not q.exists(): q=q.with_name(alias[q.name])
- mime='image/svg+xml' if q.suffix=='.svg' else 'image/png'
- return f'<image x="{x}" y="{y}" width="{w}" height="{h}" href="data:{mime};base64,{base64.b64encode(q.read_bytes()).decode()}" preserveAspectRatio="xMidYMid meet"/>'
-def txt(x,y,v,size=18,color=None,weight=400,anchor='start'):
- return f'<text x="{x}" y="{y}" font-size="{size}" fill="{color or c["text_primary"]}" font-weight="{weight}" text-anchor="{anchor}">{escape(str(v))}</text>'
-def lines(x,y,v,width,size=18,step=23): return ''.join(txt(x,y+i*step,z,size) for i,z in enumerate(textwrap.wrap(v,width)))
-def panel(w,h,title=''):
- return f'<rect x="1" y="1" width="{w-2}" height="{h-2}" rx="14" fill="url(#panel)" stroke="{c["border"]}" stroke-width="2"/>'+ (f'<path d="M2 40 H{w-2}" stroke="{c["border"]}" opacity=".5"/>'+txt(16,28,title,23,weight=700) if title else '')
-def save(name,w,h,body):
- svg=f'<svg xmlns="http://www.w3.org/2000/svg" width="{w*2}" height="{h*2}" viewBox="0 0 {w} {h}" font-family="Arial,Helvetica,sans-serif"><defs><linearGradient id="panel" x2="0" y2="1"><stop stop-color="{c["panel_secondary"]}"/><stop offset="1" stop-color="{c["background"]}"/></linearGradient><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#94a3b8"/></linearGradient></defs><rect width="100%" height="100%" fill="{c["background"]}"/>{body}</svg>'
- (out/f'{name}.svg').write_text(svg)
-def tag(name,w,url=None):
- v=f'<img src="assets/dashboard/{name}.svg" width="{w}" alt="{name.replace("-"," ")}">'
- return f'<a href="{escape(url,quote=True)}">{v}</a>' if url else v
-P=p['profile']; links=p['links']; body=img(g['header']['background'],0,0,1600,205)+img(g['header']['globe'],0,0,370,205)+img(g['header']['vehicle'],1190,0,410,205)
-body+=txt(800,76,P['name'],67,'url(#metal)',700,'middle')+txt(800,119,P['education']+' | '+P['graduation_year'],31,weight=700,anchor='middle')+'<rect x="495" y="137" width="610" height="48" rx="24" fill="#100a20" stroke="#00e5ff" stroke-width="2"/>'+txt(800,169,P['headline'],25,weight=700,anchor='middle'); save('header',1600,205,body)
-for i in t['items']:
- name=i['name']; save('tech-'+name.lower().replace(' ','-'),250,94,panel(250,94)+img(i['icon'],100,8,50,50)+txt(125,81,name,23,weight=700,anchor='middle'))
-save('about',390,222,panel(390,222,a['title'])+lines(18,64,a['description'],42,17,22))
-save('focus',390,222,panel(390,222,f['title'])+''.join(txt(15,65+i*25,'✓',20,c['accent'])+txt(40,65+i*25,v,16) for i,v in enumerate(f['items'])))
-b=panel(390,222,s['statistics']['title']);
-for j,(label,key) in enumerate([('Repos','repositories'),('Commits','commits'),('Stars','stars'),('Forks','forks')]):
- x=49+j*97; b+=txt(x,85,label,17,anchor='middle')+txt(x,122,m.get(key,'—'),30,c['accent'],700,'middle')
-b+=txt(18,180,'Total Contributions',20)+txt(365,180,m.get('total_contributions','—'),30,c['accent'],700,'end'); save('statistics',390,222,b)
-b=panel(390,222,s['languages']['title']); langs=m.get('languages',{}); total=sum(langs.values()); offset=0
-b+='<circle cx="90" cy="130" r="55" fill="none" stroke="#302044" stroke-width="24"/>'
-for j,(name,value) in enumerate(list(langs.items())[:5]):
- frac=value/total if total else 0; color=s['languages']['colors'][j]; circumference=2*math.pi*55; b+=f'<circle cx="90" cy="130" r="55" fill="none" stroke="{color}" stroke-width="24" stroke-dasharray="{frac*circumference} {circumference}" stroke-dashoffset="{-offset*circumference}" transform="rotate(-90 90 130)"/>'; offset+=frac; b+=txt(170,75+j*26,name,15,color)+txt(375,75+j*26,f'{frac:.0%}',15,anchor='end')
-if not total: b+=lines(170,110,'No language data yet' if metrics.exists() else 'Awaiting GitHub data',23,16)
-save('languages',390,222,b)
-save('projects-heading',1600,42,panel(1600,42)+txt(18,29,pr['title'],25,weight=700))
-for i in pr['items']:
- b=panel(520,150)+img(i['image'],10,10,155,130)+lines(177,25,i['name'],32,19,21)+lines(177,72,i['description'],43,14,17)
- for j,name in enumerate(i['technologies']):
-  x=177+j*82; b+=img(icons[name],x,119,19,19)+txt(x+22,134,name,12)
- save(i['id'],520,150,b)
-b=panel(950,125,'Contribution Activity (Last 12 Weeks)'); days=m.get('contributions',[])
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load(name):
+    return json.loads(
+        (ROOT / "config" / f"{name}.json").read_text(
+            encoding="utf-8"
+        )
+    )
+
+
+p = load("profile")
+a = load("about-me")
+f = load("focus-areas")
+t = load("technologies")
+pr = load("projects")
+g = load("graphics")
+s = load("statistics")
+c = load("theme")["colors"]
+
+out = ROOT / g["output"]["directory"]
+out.mkdir(parents=True, exist_ok=True)
+
+metrics = ROOT / s["output"]["metrics_file"]
+
+m = (
+    json.loads(metrics.read_text(encoding="utf-8"))
+    if metrics.exists()
+    else {}
+)
+
+alias = {
+    "python.svg": "python-original.svg",
+    "kafka.svg": "apachekafka-original.svg",
+    "airflow.svg": "apacheairflow-original.svg",
+    "aws.svg": "AWS.svg"
+}
+
+icons = {
+    item["name"]: item["icon"]
+    for item in t["items"]
+}
+
+icons["Pandas"] = "assets/icons/pandas-original.svg"
+
+
+# -------------------------------------------------
+# GRAPHICS AND TECHNOLOGY ICONS
+# -------------------------------------------------
+
+def img(path, x, y, w, h):
+
+    q = ROOT / path
+
+    if not q.exists():
+        q = q.with_name(alias.get(q.name, q.name))
+
+    if not q.exists():
+        raise FileNotFoundError(f"Missing asset: {q}")
+
+    if q.suffix.lower() == ".svg":
+
+        mime = "image/svg+xml"
+        source = q.read_text(encoding="utf-8")
+
+        # Improve dark Kafka icon visibility.
+        if "kafka" in q.name.lower():
+            source = re.sub(
+                r'fill=["\'](?!none["\'])[^"\']+["\']',
+                'fill="#FFFFFF"',
+                source,
+                flags=re.IGNORECASE
+            )
+
+            source = source.replace(
+                "<svg ",
+                '<svg fill="#FFFFFF" ',
+                1
+            ) if not re.search(
+                r'<svg\b[^>]*\bfill=',
+                source
+            ) else source
+
+        # Improve AWS and Pandas dark colors.
+        if (
+            "aws" in q.name.lower()
+            or "amazonwebservices" in q.name.lower()
+            or "pandas" in q.name.lower()
+        ):
+            source = re.sub(
+                r'#(?:232f3e|252f3e|252f3f|'
+                r'130654|150458|000000|000)\b',
+                "#FFFFFF",
+                source,
+                flags=re.IGNORECASE
+            )
+
+        data = source.encode("utf-8")
+
+    else:
+        mime = "image/png"
+        data = q.read_bytes()
+
+    encoded = base64.b64encode(data).decode()
+
+    return (
+        f'<image x="{x}" y="{y}" '
+        f'width="{w}" height="{h}" '
+        f'href="data:{mime};base64,{encoded}" '
+        'preserveAspectRatio="xMidYMid meet"/>'
+    )
+
+
+# -------------------------------------------------
+# TEXT RENDERING
+# -------------------------------------------------
+
+def txt(
+    x, y, value, size=18,
+    color=None, weight=400, anchor="start"
+):
+
+    return (
+        f'<text x="{x}" y="{y}" '
+        f'font-size="{size}" '
+        f'fill="{color or c["text_primary"]}" '
+        f'font-weight="{weight}" '
+        f'text-anchor="{anchor}">'
+        f'{escape(str(value))}</text>'
+    )
+
+
+def lines(x, y, value, width, size=18, step=23):
+
+    return "".join(
+        txt(x, y + i * step, line, size)
+        for i, line in enumerate(
+            textwrap.wrap(str(value), width)
+        )
+    )
+
+
+# -------------------------------------------------
+# PREMIUM NEON PANEL
+# -------------------------------------------------
+
+def panel(w, h, title=""):
+
+    body = (
+        f'<rect x="3" y="3" '
+        f'width="{w-6}" height="{h-6}" '
+        'rx="14" fill="url(#panel)" '
+        'stroke="#C45CFF" stroke-width="2"/>'
+
+        f'<rect x="3" y="3" '
+        f'width="{w-6}" height="{h-6}" '
+        'rx="14" fill="none" '
+        'stroke="#A855F7" stroke-width="5" '
+        'opacity=".18"/>'
+    )
+
+    if title:
+        body += (
+            f'<path d="M5 40 H{w-5}" '
+            'stroke="#A855F7" opacity=".65"/>'
+            + txt(16, 28, title, 23, weight=700)
+        )
+
+    return body
+
+
+# -------------------------------------------------
+# SVG FILE GENERATOR
+# -------------------------------------------------
+
+def save(name, w, h, body):
+
+    svg = f"""
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="{w*2}"
+     height="{h*2}"
+     viewBox="0 0 {w} {h}"
+     font-family="Arial,Helvetica,sans-serif">
+
+    <defs>
+
+        <linearGradient id="panel"
+                        x1="0%" y1="0%"
+                        x2="0%" y2="100%">
+            <stop stop-color="#1B102E"/>
+            <stop offset="1" stop-color="#080611"/>
+        </linearGradient>
+
+        <linearGradient id="metal"
+                        x1="0%" y1="0%"
+                        x2="0%" y2="100%">
+            <stop stop-color="#FFFFFF"/>
+            <stop offset=".45" stop-color="#E2E8F0"/>
+            <stop offset="1" stop-color="#94A3B8"/>
+        </linearGradient>
+
+        <linearGradient id="purple"
+                        x1="0%" y1="0%"
+                        x2="0%" y2="100%">
+            <stop stop-color="#F0ABFC"/>
+            <stop offset=".45" stop-color="#C084FC"/>
+            <stop offset="1" stop-color="#9333EA"/>
+        </linearGradient>
+
+    </defs>
+
+    <rect width="100%"
+          height="100%"
+          fill="{c['background']}"/>
+
+    {body}
+
+</svg>
+"""
+
+    (out / f"{name}.svg").write_text(
+        svg,
+        encoding="utf-8"
+    )
+
+
+# -------------------------------------------------
+# CLICKABLE README IMAGE
+# -------------------------------------------------
+
+def tag(name, width, url=None):
+
+    value = (
+        f'<img src="assets/dashboard/{name}.svg" '
+        f'width="{width}" '
+        f'alt="{name.replace("-", " ")}">'
+    )
+
+    if url:
+        return (
+            f'<a href="{escape(url, quote=True)}">'
+            f'{value}</a>'
+        )
+
+    return value
+
+
+# -------------------------------------------------
+# HEADER
+# -------------------------------------------------
+
+P = p["profile"]
+links = p["links"]
+
+body = (
+    img(g["header"]["background"], 0, 0, 1600, 205)
+    + img(g["header"]["globe"], 0, 0, 370, 205)
+    + img(g["header"]["vehicle"], 1190, 0, 410, 205)
+)
+
+name_parts = P["name"].split(maxsplit=1)
+
+first_name = escape(name_parts[0])
+
+last_name = (
+    escape(name_parts[1])
+    if len(name_parts) > 1
+    else ""
+)
+
+body += f"""
+<text x="800" y="76"
+      text-anchor="middle"
+      font-size="67"
+      font-weight="900"
+      font-style="italic">
+    <tspan fill="url(#metal)">{first_name}</tspan>
+    <tspan fill="url(#purple)"> {last_name}</tspan>
+</text>
+"""
+
+body += txt(
+    800, 119,
+    P["education"] + " | " + str(P["graduation_year"]),
+    31,
+    weight=700,
+    anchor="middle"
+)
+
+body += """
+<rect x="495" y="137"
+      width="610" height="48"
+      rx="24"
+      fill="#100A20"
+      stroke="#00E5FF"
+      stroke-width="2"/>
+"""
+
+body += txt(
+    800, 169,
+    P["headline"],
+    25,
+    weight=700,
+    anchor="middle"
+)
+
+save("header", 1600, 205, body)
+
+
+# -------------------------------------------------
+# TECHNOLOGY CARDS
+# -------------------------------------------------
+
+for item in t["items"]:
+
+    name = item["name"]
+
+    body = (
+        panel(250, 94)
+        + img(item["icon"], 100, 8, 50, 50)
+        + txt(
+            125, 81, name, 23,
+            weight=700,
+            anchor="middle"
+        )
+    )
+
+    save(
+        "tech-" + name.lower().replace(" ", "-"),
+        250, 94, body
+    )
+
+
+# -------------------------------------------------
+# ABOUT ME
+# -------------------------------------------------
+
+body = panel(390, 222, a["title"])
+
+body += (
+    '<rect x="15" y="54" '
+    'width="3" height="145" '
+    'rx="1.5" fill="#00E5FF"/>'
+)
+
+body += lines(
+    27, 64,
+    a["description"],
+    41, 17, 22
+)
+
+save("about", 390, 222, body)
+
+
+# -------------------------------------------------
+# KEY FOCUS AREAS
+# -------------------------------------------------
+
+body = panel(390, 222, f["title"])
+
+for i, value in enumerate(f["items"]):
+
+    body += txt(
+        15, 65 + i * 25,
+        "✓", 20, "#00E5FF"
+    )
+
+    body += txt(
+        40, 65 + i * 25,
+        value, 16
+    )
+
+save("focus", 390, 222, body)
+
+
+# -------------------------------------------------
+# DYNAMIC GITHUB STATISTICS
+# -------------------------------------------------
+
+body = panel(
+    390, 222,
+    s["statistics"]["title"]
+)
+
+statistics = [
+    ("Repos", "repositories"),
+    ("Commits", "commits"),
+    ("Stars", "stars"),
+    ("Forks", "forks")
+]
+
+for j, (label, key) in enumerate(statistics):
+
+    x = 49 + j * 97
+
+    body += txt(
+        x, 85, label, 17,
+        anchor="middle"
+    )
+
+    body += txt(
+        x, 122,
+        m.get(key, "—"),
+        30, "#00E5FF",
+        700, "middle"
+    )
+
+    if j < 3:
+        body += (
+            f'<path d="M{x+48} 64 V132" '
+            'stroke="#A855F7" opacity=".45"/>'
+        )
+
+body += (
+    '<path d="M16 148 H374" '
+    'stroke="#A855F7" opacity=".5"/>'
+)
+
+body += txt(
+    18, 180,
+    "Total Contributions", 20
+)
+
+body += txt(
+    365, 180,
+    m.get("total_contributions", "—"),
+    30, "#00E5FF", 700, "end"
+)
+
+save("statistics", 390, 222, body)
+
+
+# -------------------------------------------------
+# MOST USED LANGUAGES
+# -------------------------------------------------
+
+body = panel(
+    390, 222,
+    s["languages"]["title"]
+)
+
+langs = m.get("languages", {})
+total = sum(langs.values())
+offset = 0
+
+body += (
+    '<circle cx="90" cy="130" r="55" '
+    'fill="none" stroke="#302044" '
+    'stroke-width="24"/>'
+)
+
+language_items = sorted(
+    langs.items(),
+    key=lambda item: item[1],
+    reverse=True
+)
+
+if len(language_items) > 5:
+
+    other = sum(
+        value
+        for _, value in language_items[4:]
+    )
+
+    language_items = (
+        language_items[:4]
+        + [("Other", other)]
+    )
+
+colors = s["languages"]["colors"]
+
+for j, (name, value) in enumerate(language_items):
+
+    frac = value / total if total else 0
+
+    color = colors[j % len(colors)]
+
+    circumference = 2 * math.pi * 55
+
+    body += (
+        '<circle cx="90" cy="130" r="55" '
+        f'fill="none" stroke="{color}" '
+        'stroke-width="24" '
+        f'stroke-dasharray="'
+        f'{frac*circumference} {circumference}" '
+        f'stroke-dashoffset="'
+        f'{-offset*circumference}" '
+        'transform="rotate(-90 90 130)"/>'
+    )
+
+    offset += frac
+
+    body += txt(
+        170, 75 + j * 26,
+        name, 15, color
+    )
+
+    body += txt(
+        375, 75 + j * 26,
+        f"{frac:.0%}",
+        15, anchor="end"
+    )
+
+if not total:
+
+    body += lines(
+        170, 110,
+        "No language data yet"
+        if metrics.exists()
+        else "Awaiting GitHub data",
+        23, 16
+    )
+
+save("languages", 390, 222, body)
+
+
+# -------------------------------------------------
+# FEATURED PROJECTS
+# -------------------------------------------------
+
+save(
+    "projects-heading",
+    1600, 42,
+    panel(1600, 42)
+    + txt(18, 29, pr["title"], 25, weight=700)
+)
+
+for item in pr["items"]:
+
+    body = panel(520, 150)
+
+    body += img(
+        item["image"],
+        10, 10, 155, 130
+    )
+
+    body += lines(
+        177, 25,
+        item["name"],
+        32, 19, 21
+    )
+
+    body += lines(
+        177, 72,
+        item["description"],
+        43, 14, 17
+    )
+
+    technologies = item["technologies"]
+
+    spacing = 330 / max(len(technologies), 1)
+
+    for j, name in enumerate(technologies):
+
+        x = 177 + j * spacing
+
+        body += img(
+            icons[name],
+            x, 119, 19, 19
+        )
+
+        body += txt(
+            x + 22, 134,
+            name, 12
+        )
+
+    save(item["id"], 520, 150, body)
+
+
+# -------------------------------------------------
+# CONTRIBUTION ACTIVITY — LAST 12 WEEKS
+# -------------------------------------------------
+
+body = panel(
+    950, 125,
+    "Contribution Activity (Last 12 Weeks)"
+)
+
+days = m.get("contributions", [])
+
 for col in range(12):
- for row in range(7):
-  idx=col*7+row; val=days[idx] if idx<len(days) else None; color=s['contributions']['colors'][min(4,val)] if isinstance(val,int) and val>=0 else '#211334'; b+=f'<rect x="{80+col*69}" y="{46+row*10}" width="60" height="8" rx="2" fill="{color}"/>'
-for row,label in [(1,'Mon'),(3,'Wed'),(5,'Fri')]: b+=txt(15,54+row*10,label,10)
-if not days: b+=txt(930,29,'Awaiting GitHub data',13,anchor='end')
-save('contributions',950,125,b)
-for key in ['repositories','linkedin','projects','learning']:
- save('link-'+key,150,60,panel(150,60)+txt(75,36,key.title(),17,weight=700,anchor='middle'))
-rows=[[tag('header',1000)],[tag('tech-'+i['name'].lower().replace(' ','-'),160,i['url']) for i in t['items']],[tag(n,245) for n in ['about','focus','statistics','languages']],[tag('projects-heading',1000)],[tag(i['id'],325,i['url'] if i.get('status')!='planned' else None) for i in pr['items']],[tag('contributions',590)]+[tag('link-'+k,95,links.get(k) or None) for k in ['repositories','linkedin','projects','learning']]]
-readme='\n\n'.join('<p align="center">\n'+''.join(row)+'\n</p>' for row in rows)+'\n\nFeatured projects are planned. Unconfigured links are inactive.\n'; (ROOT/'README.md').write_text(readme)
-print('Generated',len(list(out.glob('*.svg'))),'SVG components')
+
+    for row in range(7):
+
+        idx = col * 7 + row
+
+        val = (
+            days[idx]
+            if idx < len(days)
+            else None
+        )
+
+        color = (
+            s["contributions"]["colors"][min(4, val)]
+            if isinstance(val, int) and val >= 0
+            else "#211334"
+        )
+
+        body += (
+            f'<rect x="{80+col*69}" '
+            f'y="{46+row*10}" '
+            'width="60" height="8" '
+            f'rx="2" fill="{color}"/>'
+        )
+
+for row, label in [
+    (1, "Mon"),
+    (3, "Wed"),
+    (5, "Fri")
+]:
+
+    body += txt(
+        15, 54 + row * 10,
+        label, 10
+    )
+
+if not days:
+
+    body += txt(
+        930, 29,
+        "Awaiting GitHub data",
+        13, anchor="end"
+    )
+
+save("contributions", 950, 125, body)
+
+
+# -------------------------------------------------
+# QUICK LINKS
+# -------------------------------------------------
+
+quick_links = [
+    "repositories",
+    "linkedin",
+    "projects",
+    "learning"
+]
+
+for key in quick_links:
+
+    label = (
+        "LinkedIn"
+        if key == "linkedin"
+        else key.title()
+    )
+
+    save(
+        "link-" + key,
+        150, 60,
+        panel(150, 60)
+        + txt(
+            75, 36,
+            label, 17,
+            weight=700,
+            anchor="middle"
+        )
+    )
+
+
+# -------------------------------------------------
+# PERMANENT COMPACT README LAYOUT
+# -------------------------------------------------
+
+rows = [
+
+    [tag("header", 720)],
+
+    [
+        tag(
+            "tech-" + item["name"].lower().replace(" ", "-"),
+            116,
+            item["url"]
+        )
+        for item in t["items"]
+    ],
+
+    [
+        tag(name, 175)
+        for name in [
+            "about",
+            "focus",
+            "statistics",
+            "languages"
+        ]
+    ],
+
+    [tag("projects-heading", 720)],
+
+    [
+        tag(
+            item["id"],
+            234,
+            item.get("url")
+            if item.get("status") != "planned"
+            else None
+        )
+        for item in pr["items"]
+    ],
+
+    [tag("contributions", 400)]
+    + [
+        tag(
+            "link-" + key,
+            76,
+            links.get(key) or None
+        )
+        for key in quick_links
+    ]
+]
+
+readme = "\n".join(
+    '<div align="center">\n'
+    + "".join(row)
+    + "\n</div>"
+    for row in rows
+)
+
+readme += (
+    "\n\nFeatured projects are planned. "
+    "Unconfigured links are inactive.\n"
+)
+
+(ROOT / "README.md").write_text(
+    readme,
+    encoding="utf-8"
+)
+
+print(
+    "Generated",
+    len(list(out.glob("*.svg"))),
+    "SVG components"
+)
+
+print("Compact dashboard README generated successfully.")
