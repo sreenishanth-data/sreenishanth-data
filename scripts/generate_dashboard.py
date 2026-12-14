@@ -626,7 +626,7 @@ for j, key in enumerate(quick_links):
 
 rows = [
 
-    [tag("header", 704)],
+    [tag("header", 696)],
 
     [
         tag(
@@ -638,7 +638,7 @@ rows = [
     ],
 
     [
-        tag(name, 175)
+        tag(name, 174)
         for name in [
             "about",
             "focus",
@@ -647,12 +647,12 @@ rows = [
         ]
     ],
 
-    [tag("projects-heading", 704)],
+    [tag("projects-heading", 696)],
 
     [
         tag(
             item["id"],
-            234,
+            232,
             item.get("url")
             if item.get("status") != "planned"
             else None
@@ -660,23 +660,22 @@ rows = [
         for item in pr["items"]
     ],
 
-    [tag("contributions", 400)]
+    [tag("contributions", 396)]
     + [
         tag(
             "link-" + key,
-            76,
+            75,
             links.get(key) or None
         )
         for key in quick_links
     ]
 ]
 
-readme = "\n".join(
-    '<div align="center">\n'
-    + "".join(row)
-    + "\n</div>"
-    for row in rows
-)
+# Keep all rows in one HTML block to avoid inter-block margins.
+# Explicit breaks preserve row boundaries and individual hyperlinks.
+readme = '<div align="center">\n' + '<br>\n'.join(
+    "".join(row) for row in rows
+) + '\n</div>'
 
 readme += (
     "\n\nFeatured projects are planned. "
