@@ -98,7 +98,7 @@ def img(path, x, y, w, h):
         ):
             source = re.sub(
                 r'#(?:232f3e|252f3e|252f3f|'
-                r'130654|150458|000000|000)\b',
+                r'130654|130754|150458|000000|000)\b',
                 "#FFFFFF",
                 source,
                 flags=re.IGNORECASE
@@ -153,6 +153,24 @@ def lines(x, y, value, width, size=18, step=23):
 # PREMIUM NEON PANEL
 # -------------------------------------------------
 
+def symbol(kind, x, y, size=24, color="#D8A5FF"):
+    paths = {
+        "repositories": '<path d="M9 19c-4 1-4-2-6-2m12 5v-4c0-1 .3-2 1-3 4-.5 6-2 6-6 0-2-1-3-2-4 0-1 0-2-.5-3-2 0-3 1-4 2a13 13 0 0 0-7 0C7 3 6 2 4 2c-.5 1-.5 2-.5 3C2 6 2 8 2 9c0 4 2 5.5 6 6 .7 1 1 2 1 3v4"/>',
+        "linkedin": '<circle cx="5" cy="4" r="2"/><path d="M3 9h4v12H3z M11 9h4v2c3-4 7-2 7 3v7h-4v-7c0-3-3-3-3 0v7h-4z"/>',
+        "resume": '<rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+        "learning": '<path d="M12 5C8 2 4 2 2 3v16c4-1 7 0 10 2 3-2 6-3 10-2V3c-4-1-7 0-10 2v16"/>',
+        "about": '<circle cx="12" cy="7" r="4"/><path d="M3 22v-3a9 9 0 0 1 18 0v3z"/>',
+        "focus": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 22 2"/>',
+        "statistics": '<path d="M3 21v-6h4v6zM10 21V9h4v12zM17 21V3h4v18z"/>',
+        "languages": '<path d="m8 5-6 7 6 7m8-14 6 7-6 7M14 3l-4 18"/>',
+        "contributions": '<rect x="2" y="5" width="20" height="17" rx="2"/><path d="M7 2v6M17 2v6M2 11h20M7 15h2m3 0h2m3 0h2M7 19h2m3 0h2"/>',
+        "quick": '<path d="m10 14 4-4M8 16l-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m2 10a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2"/>',
+        "projects": '<path d="M4 20l5-2 11-11-3-3L6 15zM14 7l3 3M4 20l-1 1"/>',
+        "tech": '<path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/>'
+    }
+    return f'<g transform="translate({x} {y}) scale({size/24})" fill="none" stroke="{color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{paths[kind]}</g>'
+
+
 def panel(w, h, title=""):
 
     body = (
@@ -173,7 +191,8 @@ def panel(w, h, title=""):
             f'<rect x="5" y="5" width="{min(w-10, 290)}" height="34" rx="12" fill="#63218A" opacity=".42"/>'
             f'<path d="M5 40 H{w-5}" '
             'stroke="#A855F7" opacity=".65"/>'
-            + txt(16, 28, title, 23, weight=700)
+            + symbol({a["title"]:"about", f["title"]:"focus", s["statistics"]["title"]:"statistics", s["languages"]["title"]:"languages", "Contribution Activity (Last 12 Weeks)":"contributions", "Quick Links":"quick"}.get(title,"tech"), 13, 10, 21)
+            + txt(43, 28, title, 21, weight=700)
         )
 
     return body
@@ -532,17 +551,14 @@ save(
     "projects-heading",
     1600, 42,
     panel(1600, 42)
-    + txt(18, 29, pr["title"], 25, weight=700)
+    + symbol("projects", 18, 8, 24) + txt(53, 29, pr["title"], 25, weight=700)
 )
 
 for item in pr["items"]:
 
     body = panel(520, 165)
 
-    body += img(
-        item["image"],
-        10, 10, 140, 140
-    )
+    body += '<defs><clipPath id="projectclip"><rect x="10" y="10" width="140" height="140" rx="10"/></clipPath></defs><g clip-path="url(#projectclip)">' + img(item["image"], 10, 10, 140, 140) + '</g><rect x="10" y="10" width="140" height="140" rx="10" fill="none" stroke="#A855F7" stroke-width="2"/>' 
 
     body += lines(
         160, 28,
@@ -604,14 +620,14 @@ if not days:
 save("contributions", 950, 190, body)
 
 # Four independently clickable slices of a single Quick Links panel.
-quick_links = ["repositories", "linkedin", "projects", "learning"]
+quick_links = ["repositories", "linkedin", "resume", "learning"]
 quick_body = panel(720, 190, "Quick Links")
 for j, key in enumerate(quick_links):
     x = j * 180
     label = "LinkedIn" if key == "linkedin" else key.title()
     quick_body += f'<rect x="{x+8}" y="65" width="164" height="96" rx="12" fill="url(#panel)" stroke="#C084FC" stroke-width="2"/>'
-    quick_body += txt(x+90, 104, "↗" if links.get(key) else "·", 25, "#00E5FF", 700, "middle")
-    quick_body += txt(x+90, 137, label, 20, weight=700, anchor="middle")
+    quick_body += symbol(key, x+73, 75, 34)
+    quick_body += txt(x+90, 140, label, 20, weight=700, anchor="middle")
 # Generate the shared artwork, then crop it into equal SVG viewports.
 save("quick-links", 720, 190, quick_body)
 quick_svg = (out / "quick-links.svg").read_text(encoding="utf-8")
@@ -637,14 +653,14 @@ def place(name, x, y, w, h):
     source = re.sub(r'\bheight="[^"]+"', f'height="{h}"', source, count=1)
     source = source.replace('<svg ', f'<svg x="{x}" y="{y}" preserveAspectRatio="none" ', 1)
     # SVG IDs are document-global, even inside nested SVG elements.
-    for ident in ('panel', 'metal', 'purple'):
+    for ident in ('panel', 'metal', 'purple', 'projectclip'):
         unique = name + '-' + ident
         source = source.replace(f'id="{ident}"', f'id="{unique}"')
         source = source.replace(f'url(#{ident})', f'url(#{unique})')
     parts.append(source)
 
 place('header', 0, 0, 1600, 205)
-tech_body = panel(1580, 94) + txt(120, 55, "Technologies", 25, weight=700, anchor="middle")
+tech_body = panel(1580, 94) + symbol("tech", 20, 33, 27) + txt(137, 55, "Technologies", 24, weight=700, anchor="middle")
 for j, item in enumerate(t["items"]):
     x = 250 + j * 220
     tech_body += f'<path d="M{x} 18 V76" stroke="#A855F7" opacity=".65"/>'
@@ -654,6 +670,7 @@ save("technology-strip", 1580, 94, tech_body)
 place("technology-strip", 10, 211, 1580, 94)
 for j, name in enumerate(['about','focus','statistics','languages']):
     place(name, 10+j*398, 315, 386, 222)
+parts.append('<rect x="12" y="547" width="1576" height="196" rx="15" fill="none" stroke="#C45CFF" stroke-width="2"/>')
 place('projects-heading', 10, 547, 1580, 42)
 for j, item in enumerate(pr['items']):
     place(item['id'], 10+j*530, 590, 520, 150)
