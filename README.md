@@ -1,7 +1,7 @@
-<p align="center"><img src="assets/dashboard/dashboard.svg" width="100%" alt="Sree Nishanth data portfolio dashboard"></p>
-
-**Technologies:** [Python](https://www.python.org/) · [SQL](https://www.postgresql.org/docs/current/tutorial-sql.html) · [Kafka](https://kafka.apache.org/) · [Airflow](https://airflow.apache.org/) · [AWS](https://aws.amazon.com/) · [Power BI](https://www.microsoft.com/en-us/power-platform/products/power-bi)
-
-**Featured projects:** Retail Sales Analytics (planned) · EV Battery & Vehicle Telemetry Analytics (planned) · Security Log Analytics (planned)
-
-**Quick links:** [Repositories](https://github.com/sreenishanth-data?tab=repositories) · [LinkedIn](https://www.linkedin.com/in/nishanth-sree-622397456/) · Projects (not configured) · Learning (not configured)
+<p align="center">
+<img src="assets/dashboard/slice-header.svg" width="99.0000%" alt="slice header"><br>
+<a href="https://www.python.org/"><img src="assets/dashboard/slice-tech-python.svg" width="16.8300%" alt="slice tech python"></a><a href="https://www.postgresql.org/docs/current/tutorial-sql.html"><img src="assets/dashboard/slice-tech-sql.svg" width="16.3350%" alt="slice tech sql"></a><a href="https://kafka.apache.org/"><img src="assets/dashboard/slice-tech-kafka.svg" width="16.3350%" alt="slice tech kafka"></a><a href="https://airflow.apache.org/"><img src="assets/dashboard/slice-tech-airflow.svg" width="16.3350%" alt="slice tech airflow"></a><a href="https://aws.amazon.com/"><img src="assets/dashboard/slice-tech-aws.svg" width="16.3350%" alt="slice tech aws"></a><a href="https://www.microsoft.com/en-us/power-platform/products/power-bi"><img src="assets/dashboard/slice-tech-power-bi.svg" width="16.8300%" alt="slice tech power bi"></a><br>
+<img src="assets/dashboard/slice-information.svg" width="99.0000%" alt="slice information"><br>
+<img src="assets/dashboard/slice-retail-sales.svg" width="33.1031%" alt="slice retail sales"><img src="assets/dashboard/slice-ev-telemetry.svg" width="32.7938%" alt="slice ev telemetry"><img src="assets/dashboard/slice-security-logs.svg" width="33.1031%" alt="slice security logs"><br>
+<img src="assets/dashboard/slice-activity.svg" width="58.7812%" alt="slice activity"><a href="https://github.com/sreenishanth-data?tab=repositories"><img src="assets/dashboard/slice-quick-repositories.svg" width="9.9000%" alt="slice quick repositories"></a><a href="https://www.linkedin.com/in/nishanth-sree-622397456/"><img src="assets/dashboard/slice-quick-linkedin.svg" width="9.9000%" alt="slice quick linkedin"></a><img src="assets/dashboard/slice-quick-projects.svg" width="9.9000%" alt="slice quick projects"><img src="assets/dashboard/slice-quick-learning.svg" width="10.5188%" alt="slice quick learning">
+</p>
