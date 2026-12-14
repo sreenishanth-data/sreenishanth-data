@@ -680,13 +680,136 @@ canvas = '<svg xmlns="http://www.w3.org/2000/svg" width="3200" height="1800" vie
 ET.fromstring(canvas)
 (out / 'dashboard.svg').write_text(canvas, encoding='utf-8')
 
-# Keep the entire dashboard as one image; links remain native README links.
-def markdown_link(label, url):
-    return f"[{label}]({url})" if url else label
 
-tech_links = " · ".join(markdown_link(i["name"], i.get("url")) for i in t["items"])
-project_links = " · ".join(markdown_link(i["name"], i.get("url")) if i.get("status") != "planned" else i["name"] + " (planned)" for i in pr["items"])
-quick = " · ".join(markdown_link("LinkedIn" if k == "linkedin" else k.title(), links.get(k)) for k in quick_links)
-readme = f'<p align="center">{tag("dashboard", "100%")}</p>\n\n**Technologies:** {tech_links}\n\n**Featured projects:** {project_links}\n\n**Quick links:** {quick}\n'
-(ROOT / "README.md").write_text(readme, encoding="utf-8")
-print("Unified dashboard and native links generated successfully.")
+# -------------------------------------------------
+# CLICKABLE DASHBOARD SLICES
+# -------------------------------------------------
+
+def dashboard_slice(name, x, y, w, h):
+    root = ET.fromstring(canvas)
+
+    root.set("width", str(w * 2))
+    root.set("height", str(h * 2))
+    root.set("viewBox", f"{x} {y} {w} {h}")
+
+    ET.register_namespace(
+        "", "http://www.w3.org/2000/svg"
+    )
+
+    ET.ElementTree(root).write(
+        out / f"{name}.svg",
+        encoding="utf-8",
+        xml_declaration=True
+    )
+
+    return name
+
+
+def slice_tag(name, x, y, w, h, url=None):
+    dashboard_slice(name, x, y, w, h)
+
+    width = f"{w / 1600 * 100:.6f}%"
+
+    return tag(name, width, url)
+
+
+rows = []
+
+# Header — display only
+rows.append(
+    slice_tag("view-header", 0, 0, 1600, 211)
+)
+
+# Technologies — individual website links
+technology_row = [
+    slice_tag("view-tech-title", 0, 211, 260, 104)
+]
+
+for j, item in enumerate(t["items"]):
+
+    x = 260 + j * 220
+
+    width = 220 if j < 5 else 240
+
+    technology_row.append(
+        slice_tag(
+            "view-tech-" + item["name"].lower().replace(" ", "-"),
+            x, 211, width, 104,
+            item.get("url")
+        )
+    )
+
+rows.append("".join(technology_row))
+
+# About Me, Focus Areas, Statistics and Languages
+rows.append(
+    slice_tag("view-information", 0, 315, 1600, 232)
+)
+
+# Featured Projects heading
+rows.append(
+    slice_tag("view-project-heading", 0, 547, 1600, 43)
+)
+
+# Featured Projects — future repository links
+project_row = []
+
+for j, item in enumerate(pr["items"]):
+
+    x = j * 530
+    width = 530 if j < 2 else 540
+
+    url = (
+        item.get("url")
+        if item.get("status") != "planned"
+        else None
+    )
+
+    project_row.append(
+        slice_tag(
+            "view-project-" + item["id"],
+            x, 590, width, 160, url
+        )
+    )
+
+rows.append("".join(project_row))
+
+# Contribution Activity and Quick Links
+bottom_row = [
+    slice_tag(
+        "view-contributions",
+        0, 750, 950, 150
+    )
+]
+
+for j, key in enumerate(quick_links):
+
+    x = 950 + j * 160
+    width = 160 if j < 3 else 170
+
+    bottom_row.append(
+        slice_tag(
+            "view-link-" + key,
+            x, 750, width, 150,
+            links.get(key) or None
+        )
+    )
+
+rows.append("".join(bottom_row))
+
+# Generate compact README
+readme = (
+    '<div align="center">\n'
+    + '<br>\n'.join(rows)
+    + '\n</div>\n'
+)
+
+(ROOT / "README.md").write_text(
+    readme,
+    encoding="utf-8"
+)
+
+print(
+    "Clickable dashboard generated successfully."
+)
+
