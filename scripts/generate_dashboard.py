@@ -762,8 +762,6 @@ for j, item in enumerate(pr["items"]):
 
     url = (
         item.get("url")
-        if item.get("status") != "planned"
-        else None
     )
 
     project_row.append(
