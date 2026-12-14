@@ -1,3 +1,4 @@
+
 {
   "enabled": true,
   "title": "Featured Projects",
@@ -28,8 +29,8 @@
         "Airflow"
       ],
       "image": "assets/graphics/ev-telemetry.png",
-      "repository": "ev-battery-vehicle-telemetry",
-      "url": "https://github.com/sreenishanth-data/ev-battery-vehicle-telemetry",
+      "repository": "ev-battery-vehicle-telemetry-analytics",
+      "url": "https://github.com/sreenishanth-data/ev-battery-vehicle-telemetry-analytics",
       "status": "planned"
     },
     {
