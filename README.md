@@ -4,4 +4,4 @@
 
 **Featured projects:** Retail Sales Analytics (planned) · EV Battery & Vehicle Telemetry Analytics (planned) · Security Log Analytics (planned)
 
-**Quick links:** [Repositories](https://github.com/sreenishanth-data?tab=repositories) · LinkedIn (not configured) · Projects (not configured) · Learning (not configured)
+**Quick links:** [Repositories](https://github.com/sreenishanth-data?tab=repositories) · [LinkedIn](https://www.linkedin.com/in/nishanth-sree-622397456/) · Projects (not configured) · Learning (not configured)
