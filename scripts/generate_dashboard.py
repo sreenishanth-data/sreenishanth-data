@@ -655,12 +655,39 @@ canvas = '<svg xmlns="http://www.w3.org/2000/svg" width="3200" height="1800" vie
 ET.fromstring(canvas)
 (out / 'dashboard.svg').write_text(canvas, encoding='utf-8')
 
-def markdown_link(label, url):
-    return f'[{label}]({url})' if url else label + ' (not configured)'
+# Slice the continuous canvas into aligned, independently linked regions.
+def slice_tag(name, x, y, w, h, url=None):
+    source = canvas.replace('width="3200" height="1800" viewBox="0 0 1600 900"',
+        f'width="{w*2}" height="{h*2}" viewBox="{x} {y} {w} {h}"', 1)
+    ET.fromstring(source)
+    (out / f"slice-{name}.svg").write_text(source, encoding="utf-8")
+    width = f"{99*w/1600:.4f}%"
+    return tag(f"slice-{name}", width, url)
 
-readme = '<p align="center"><img src="assets/dashboard/dashboard.svg" width="100%" alt="Sree Nishanth data portfolio dashboard"></p>\n\n'
-readme += '**Technologies:** ' + ' · '.join(markdown_link(i['name'], i['url']) for i in t['items']) + '\n\n'
-readme += '**Featured projects:** ' + ' · '.join(markdown_link(i['name'], i.get('url')) if i.get('status') != 'planned' else i['name'] + ' (planned)' for i in pr['items']) + '\n\n'
-readme += '**Quick links:** ' + ' · '.join(markdown_link('LinkedIn' if k == 'linkedin' else k.title(), links.get(k)) for k in quick_links) + '\n'
-(ROOT / 'README.md').write_text(readme, encoding='utf-8')
-print('Unified dashboard generated successfully.')
+rows = []
+rows.append(slice_tag("header", 0, 0, 1600, 211))
+tech = []
+for j, item in enumerate(t["items"]):
+    left = 0 if j == 0 else 8 + j*264
+    right = 1600 if j == len(t["items"])-1 else 8 + (j+1)*264
+    tech.append(slice_tag("tech-" + item["name"].lower().replace(" ", "-"),
+                          left, 211, right-left, 104, item.get("url")))
+rows.append("".join(tech))
+rows.append(slice_tag("information", 0, 315, 1600, 280))
+projects = []
+for j, item in enumerate(pr["items"]):
+    left = 0 if j == 0 else 5+j*530
+    right = 1600 if j == len(pr["items"])-1 else 5+(j+1)*530
+    url = item.get("url") if item.get("status") != "planned" else None
+    projects.append(slice_tag(item["id"], left, 595, right-left, 175, url))
+rows.append("".join(projects))
+# Preserve the contribution panel and divide the quick-links artwork into four tiles.
+bottom = [slice_tag("activity", 0, 770, 950, 130)]
+for j, key in enumerate(quick_links):
+    left = 950+j*160
+    right = 1600 if j == 3 else left+160
+    bottom.append(slice_tag("quick-"+key, left, 770, right-left, 130, links.get(key)))
+rows.append("".join(bottom))
+readme = '<p align="center">\n' + '<br>\n'.join(rows) + '\n</p>\n'
+(ROOT / "README.md").write_text(readme, encoding="utf-8")
+print("Dashboard and selective links generated successfully.")
