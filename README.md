@@ -1,7 +1,8 @@
-<p align="center"><img src="assets/dashboard/dashboard.svg" width="100%" alt="dashboard"></p>
-
-**Technologies:** [Python](https://www.python.org/) · [SQL](https://www.postgresql.org/docs/current/tutorial-sql.html) · [Kafka](https://kafka.apache.org/) · [Airflow](https://airflow.apache.org/) · [AWS](https://aws.amazon.com/) · [Power BI](https://www.microsoft.com/en-us/power-platform/products/power-bi)
-
-**Featured projects:** Retail Sales Analytics (planned) · EV Battery & Vehicle Telemetry Analytics (planned) · Security Log Analytics (planned)
-
-**Quick links:** [Repositories](https://github.com/sreenishanth-data?tab=repositories) · [LinkedIn](https://www.linkedin.com/in/nishanth-sree-622397456/) · Resume · Learning
+<div align="center">
+<img src="assets/dashboard/view-header.svg" width="100.000000%" alt="view header"><br>
+<img src="assets/dashboard/view-tech-title.svg" width="16.250000%" alt="view tech title"><a href="https://www.python.org/"><img src="assets/dashboard/view-tech-python.svg" width="13.750000%" alt="view tech python"></a><a href="https://www.postgresql.org/docs/current/tutorial-sql.html"><img src="assets/dashboard/view-tech-sql.svg" width="13.750000%" alt="view tech sql"></a><a href="https://kafka.apache.org/"><img src="assets/dashboard/view-tech-kafka.svg" width="13.750000%" alt="view tech kafka"></a><a href="https://airflow.apache.org/"><img src="assets/dashboard/view-tech-airflow.svg" width="13.750000%" alt="view tech airflow"></a><a href="https://aws.amazon.com/"><img src="assets/dashboard/view-tech-aws.svg" width="13.750000%" alt="view tech aws"></a><a href="https://www.microsoft.com/en-us/power-platform/products/power-bi"><img src="assets/dashboard/view-tech-power-bi.svg" width="15.000000%" alt="view tech power bi"></a><br>
+<img src="assets/dashboard/view-information.svg" width="100.000000%" alt="view information"><br>
+<img src="assets/dashboard/view-project-heading.svg" width="100.000000%" alt="view project heading"><br>
+<img src="assets/dashboard/view-project-retail-sales.svg" width="33.125000%" alt="view project retail sales"><img src="assets/dashboard/view-project-ev-telemetry.svg" width="33.125000%" alt="view project ev telemetry"><img src="assets/dashboard/view-project-security-logs.svg" width="33.750000%" alt="view project security logs"><br>
+<img src="assets/dashboard/view-contributions.svg" width="59.375000%" alt="view contributions"><a href="https://github.com/sreenishanth-data?tab=repositories"><img src="assets/dashboard/view-link-repositories.svg" width="10.000000%" alt="view link repositories"></a><a href="https://www.linkedin.com/in/nishanth-sree-622397456/"><img src="assets/dashboard/view-link-linkedin.svg" width="10.000000%" alt="view link linkedin"></a><img src="assets/dashboard/view-link-resume.svg" width="10.000000%" alt="view link resume"><img src="assets/dashboard/view-link-learning.svg" width="10.625000%" alt="view link learning">
+</div>
