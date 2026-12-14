@@ -1,41 +1,8 @@
 <div align="center">
-
-<a href="#learning-modules">
-  <img src="assets/header.svg" width="100%" alt="Learning Journey">
-</a>
-
-## Learning Modules
-
-<a href="./python/"><img src="assets/python.svg" width="32%" alt="Python"></a>
-<a href="./sql/"><img src="assets/sql.svg" width="32%" alt="SQL"></a>
-<a href="./kafka/"><img src="assets/kafka.svg" width="32%" alt="Apache Kafka"></a>
-
-<a href="./airflow/"><img src="assets/airflow.svg" width="32%" alt="Apache Airflow"></a>
-<a href="./aws/"><img src="assets/aws.svg" width="32%" alt="AWS"></a>
-<a href="./power-bi/"><img src="assets/power-bi.svg" width="32%" alt="Power BI"></a>
-
-<a href="./linux/"><img src="assets/linux.svg" width="32%" alt="Linux"></a>
-<a href="./git-github/"><img src="assets/git-github.svg" width="32%" alt="Git and GitHub"></a>
-<a href="./interview-prep/"><img src="assets/interview-prep.svg" width="32%" alt="Interview Preparation"></a>
-
----
-
-## Hands-on Practice
-
-[**Practice Exercises and Coding Challenges**](./practice/)
-
----
-
-## Learning Objective
-
-Building practical skills in Data Engineering and Data Analytics through structured learning, hands-on exercises, real-world datasets and projects.
-
-**SREE NISHANTH**
-
-B.Tech in Cyber Security | 2027
-
-Aspiring Data Analyst & Data Engineer
-
-[Back to GitHub Profile](https://github.com/sreenishanth-data)
-
+<a href="#"><img src="assets/dashboard/view-header.svg" width="100.000000%" alt="view header"></a><br>
+<a href="#"><img src="assets/dashboard/view-tech-title.svg" width="16.250000%" alt="view tech title"></a><a href="https://www.python.org/"><img src="assets/dashboard/view-tech-python.svg" width="13.750000%" alt="view tech python"></a><a href="https://www.postgresql.org/docs/current/tutorial-sql.html"><img src="assets/dashboard/view-tech-sql.svg" width="13.750000%" alt="view tech sql"></a><a href="https://kafka.apache.org/"><img src="assets/dashboard/view-tech-kafka.svg" width="13.750000%" alt="view tech kafka"></a><a href="https://airflow.apache.org/"><img src="assets/dashboard/view-tech-airflow.svg" width="13.750000%" alt="view tech airflow"></a><a href="https://aws.amazon.com/"><img src="assets/dashboard/view-tech-aws.svg" width="13.750000%" alt="view tech aws"></a><a href="https://www.microsoft.com/en-us/power-platform/products/power-bi"><img src="assets/dashboard/view-tech-power-bi.svg" width="15.000000%" alt="view tech power bi"></a><br>
+<a href="#"><img src="assets/dashboard/view-information.svg" width="100.000000%" alt="view information"></a><br>
+<a href="#"><img src="assets/dashboard/view-project-heading.svg" width="100.000000%" alt="view project heading"></a><br>
+<a href="#"><img src="assets/dashboard/view-project-retail-sales.svg" width="33.125000%" alt="view project retail sales"></a><a href="#"><img src="assets/dashboard/view-project-ev-telemetry.svg" width="33.125000%" alt="view project ev telemetry"></a><a href="#"><img src="assets/dashboard/view-project-security-logs.svg" width="33.750000%" alt="view project security logs"></a><br>
+<a href="#"><img src="assets/dashboard/view-contributions.svg" width="59.375000%" alt="view contributions"></a><a href="https://github.com/sreenishanth-data?tab=repositories"><img src="assets/dashboard/view-link-repositories.svg" width="10.000000%" alt="view link repositories"></a><a href="https://www.linkedin.com/in/nishanth-sree-622397456/"><img src="assets/dashboard/view-link-linkedin.svg" width="10.000000%" alt="view link linkedin"></a><a href="https://github.com/sreenishanth-data/sreenishanth-data/blob/main/Nishanth_Resume.pdf"><img src="assets/dashboard/view-link-resume.svg" width="10.000000%" alt="view link resume"></a><a href="#"><img src="assets/dashboard/view-link-learning.svg" width="10.625000%" alt="view link learning"></a>
 </div>
