@@ -271,7 +271,7 @@ def tag(name, width, url=None):
             f'{value}</a>'
         )
 
-    return value
+        return f'<a>{value}</a>'
 
 
 # -------------------------------------------------
