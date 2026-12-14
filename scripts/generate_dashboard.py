@@ -257,8 +257,8 @@ def save(name, w, h, body):
 # CLICKABLE README IMAGE
 # -------------------------------------------------
 
-def tag(name, width, url=None):
 
+def tag(name, width, url=None):
     value = (
         f'<img src="assets/dashboard/{name}.svg" '
         f'width="{width}" '
@@ -271,7 +271,8 @@ def tag(name, width, url=None):
             f'{value}</a>'
         )
 
-        return f'<a>{value}</a>'
+    return f'<a>{value}</a>'
+
 
 
 # -------------------------------------------------
