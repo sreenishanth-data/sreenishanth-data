@@ -624,73 +624,43 @@ for j, key in enumerate(quick_links):
 # PERMANENT COMPACT README LAYOUT
 # -------------------------------------------------
 
-rows = [
+# Compose existing vector panels into one opaque 16:9 canvas.
+import xml.etree.ElementTree as ET
 
-    [tag("header", 696)],
+parts = []
+def place(name, x, y, w, h):
+    # Nested SVG viewports isolate component gradients and preserve vector text.
+    source = (out / f"{name}.svg").read_text(encoding="utf-8").strip()
+    source = re.sub(r'\bwidth="[^"]+"', f'width="{w}"', source, count=1)
+    source = re.sub(r'\bheight="[^"]+"', f'height="{h}"', source, count=1)
+    source = source.replace('<svg ', f'<svg x="{x}" y="{y}" preserveAspectRatio="none" ', 1)
+    # SVG IDs are document-global, even inside nested SVG elements.
+    for ident in ('panel', 'metal', 'purple'):
+        unique = name + '-' + ident
+        source = source.replace(f'id="{ident}"', f'id="{unique}"')
+        source = source.replace(f'url(#{ident})', f'url(#{unique})')
+    parts.append(source)
 
-    [
-        tag(
-            "tech-" + item["name"].lower().replace(" ", "-"),
-            116,
-            item["url"]
-        )
-        for item in t["items"]
-    ],
+place('header', 0, 0, 1600, 205)
+for j, item in enumerate(t['items']):
+    place('tech-' + item['name'].lower().replace(' ', '-'), 12+j*264, 211, 256, 94)
+for j, name in enumerate(['about','focus','statistics','languages']):
+    place(name, 10+j*398, 315, 386, 222)
+place('projects-heading', 10, 547, 1580, 42)
+for j, item in enumerate(pr['items']):
+    place(item['id'], 10+j*530, 595, 520, 165)
+place('contributions', 10, 770, 930, 120)
+place('quick-links', 950, 770, 640, 120)
+canvas = '<svg xmlns="http://www.w3.org/2000/svg" width="3200" height="1800" viewBox="0 0 1600 900"><rect width="1600" height="900" fill="#080611"/>' + ''.join(parts) + '</svg>'
+ET.fromstring(canvas)
+(out / 'dashboard.svg').write_text(canvas, encoding='utf-8')
 
-    [
-        tag(name, 174)
-        for name in [
-            "about",
-            "focus",
-            "statistics",
-            "languages"
-        ]
-    ],
+def markdown_link(label, url):
+    return f'[{label}]({url})' if url else label + ' (not configured)'
 
-    [tag("projects-heading", 696)],
-
-    [
-        tag(
-            item["id"],
-            232,
-            item.get("url")
-            if item.get("status") != "planned"
-            else None
-        )
-        for item in pr["items"]
-    ],
-
-    [tag("contributions", 396)]
-    + [
-        tag(
-            "link-" + key,
-            75,
-            links.get(key) or None
-        )
-        for key in quick_links
-    ]
-]
-
-# Keep all rows in one HTML block to avoid inter-block margins.
-# Explicit breaks preserve row boundaries and individual hyperlinks.
-readme = '<div align="center">\n' + '<br>\n'.join(
-    "".join(row) for row in rows
-) + '\n</div>'
-
-readme += (
-    "\n\nFeatured projects are planned. "
-    "Unconfigured links are inactive.\n"
-)
-
-(ROOT / "README.md").write_text(
-    readme,
-    encoding="utf-8"
-)
-
-print(
-    "Generated",
-    len(list(out.glob("*.svg"))),
-    "SVG components"
-)
-
-print("Compact dashboard README generated successfully.")
+readme = '<p align="center"><img src="assets/dashboard/dashboard.svg" width="100%" alt="Sree Nishanth data portfolio dashboard"></p>\n\n'
+readme += '**Technologies:** ' + ' · '.join(markdown_link(i['name'], i['url']) for i in t['items']) + '\n\n'
+readme += '**Featured projects:** ' + ' · '.join(markdown_link(i['name'], i.get('url')) if i.get('status') != 'planned' else i['name'] + ' (planned)' for i in pr['items']) + '\n\n'
+readme += '**Quick links:** ' + ' · '.join(markdown_link('LinkedIn' if k == 'linkedin' else k.title(), links.get(k)) for k in quick_links) + '\n'
+(ROOT / 'README.md').write_text(readme, encoding='utf-8')
+print('Unified dashboard generated successfully.')
