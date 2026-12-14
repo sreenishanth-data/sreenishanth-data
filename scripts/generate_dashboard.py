@@ -170,6 +170,7 @@ def panel(w, h, title=""):
 
     if title:
         body += (
+            f'<rect x="5" y="5" width="{min(w-10, 290)}" height="34" rx="12" fill="#63218A" opacity=".42"/>'
             f'<path d="M5 40 H{w-5}" '
             'stroke="#A855F7" opacity=".65"/>'
             + txt(16, 28, title, 23, weight=700)
@@ -562,6 +563,7 @@ for item in pr["items"]:
     for j, name in enumerate(technologies):
 
         x = 160 + j * spacing
+        body += f'<rect x="{x-3}" y="130" width="{spacing-5}" height="28" rx="7" fill="#160D28" stroke="#7846A0"/>'
 
         body += img(
             icons[name],
@@ -642,52 +644,32 @@ def place(name, x, y, w, h):
     parts.append(source)
 
 place('header', 0, 0, 1600, 205)
-for j, item in enumerate(t['items']):
-    place('tech-' + item['name'].lower().replace(' ', '-'), 12+j*264, 211, 256, 94)
+tech_body = panel(1580, 94) + txt(120, 55, "Technologies", 25, weight=700, anchor="middle")
+for j, item in enumerate(t["items"]):
+    x = 250 + j * 220
+    tech_body += f'<path d="M{x} 18 V76" stroke="#A855F7" opacity=".65"/>'
+    tech_body += img(item["icon"], x+86, 8, 48, 48)
+    tech_body += txt(x+110, 79, item["name"], 22, weight=700, anchor="middle")
+save("technology-strip", 1580, 94, tech_body)
+place("technology-strip", 10, 211, 1580, 94)
 for j, name in enumerate(['about','focus','statistics','languages']):
     place(name, 10+j*398, 315, 386, 222)
 place('projects-heading', 10, 547, 1580, 42)
 for j, item in enumerate(pr['items']):
-    place(item['id'], 10+j*530, 595, 520, 165)
-place('contributions', 10, 770, 930, 120)
-place('quick-links', 950, 770, 640, 120)
+    place(item['id'], 10+j*530, 590, 520, 150)
+place('contributions', 10, 750, 930, 140)
+place('quick-links', 950, 750, 640, 140)
 canvas = '<svg xmlns="http://www.w3.org/2000/svg" width="3200" height="1800" viewBox="0 0 1600 900"><rect width="1600" height="900" fill="#080611"/>' + ''.join(parts) + '</svg>'
 ET.fromstring(canvas)
 (out / 'dashboard.svg').write_text(canvas, encoding='utf-8')
 
-# Slice the continuous canvas into aligned, independently linked regions.
-def slice_tag(name, x, y, w, h, url=None):
-    source = canvas.replace('width="3200" height="1800" viewBox="0 0 1600 900"',
-        f'width="{w*2}" height="{h*2}" viewBox="{x} {y} {w} {h}"', 1)
-    ET.fromstring(source)
-    (out / f"slice-{name}.svg").write_text(source, encoding="utf-8")
-    width = f"{99*w/1600:.4f}%"
-    return tag(f"slice-{name}", width, url)
+# Keep the entire dashboard as one image; links remain native README links.
+def markdown_link(label, url):
+    return f"[{label}]({url})" if url else label
 
-rows = []
-rows.append(slice_tag("header", 0, 0, 1600, 211))
-tech = []
-for j, item in enumerate(t["items"]):
-    left = 0 if j == 0 else 8 + j*264
-    right = 1600 if j == len(t["items"])-1 else 8 + (j+1)*264
-    tech.append(slice_tag("tech-" + item["name"].lower().replace(" ", "-"),
-                          left, 211, right-left, 104, item.get("url")))
-rows.append("".join(tech))
-rows.append(slice_tag("information", 0, 315, 1600, 280))
-projects = []
-for j, item in enumerate(pr["items"]):
-    left = 0 if j == 0 else 5+j*530
-    right = 1600 if j == len(pr["items"])-1 else 5+(j+1)*530
-    url = item.get("url") if item.get("status") != "planned" else None
-    projects.append(slice_tag(item["id"], left, 595, right-left, 175, url))
-rows.append("".join(projects))
-# Preserve the contribution panel and divide the quick-links artwork into four tiles.
-bottom = [slice_tag("activity", 0, 770, 950, 130)]
-for j, key in enumerate(quick_links):
-    left = 950+j*160
-    right = 1600 if j == 3 else left+160
-    bottom.append(slice_tag("quick-"+key, left, 770, right-left, 130, links.get(key)))
-rows.append("".join(bottom))
-readme = '<p align="center">\n' + '<br>\n'.join(rows) + '\n</p>\n'
+tech_links = " · ".join(markdown_link(i["name"], i.get("url")) for i in t["items"])
+project_links = " · ".join(markdown_link(i["name"], i.get("url")) if i.get("status") != "planned" else i["name"] + " (planned)" for i in pr["items"])
+quick = " · ".join(markdown_link("LinkedIn" if k == "linkedin" else k.title(), links.get(k)) for k in quick_links)
+readme = f'<p align="center">{tag("dashboard", "100%")}</p>\n\n**Technologies:** {tech_links}\n\n**Featured projects:** {project_links}\n\n**Quick links:** {quick}\n'
 (ROOT / "README.md").write_text(readme, encoding="utf-8")
-print("Dashboard and selective links generated successfully.")
+print("Unified dashboard and native links generated successfully.")
